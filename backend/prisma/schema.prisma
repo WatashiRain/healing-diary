@@ -1,0 +1,31 @@
+datasource db {
+  provider = "sqlserver"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        Int          @id @default(autoincrement())
+  username  String       @unique @db.VarChar(100)
+  password  String       @db.VarChar(255)
+  createdAt DateTime     @default(now())
+  entries   DiaryEntry[]
+}
+
+model DiaryEntry {
+  id          Int      @id @default(autoincrement())
+  title       String?  @db.VarChar(255)
+  content     String   @db.NVarChar(Max) // Chuyển từ TEXT sang NVARCHAR(Max) để lưu tiếng Việt không giới hạn ký tự
+  mood        String   @db.VarChar(50)   // SQL Server không có ENUM, dùng chuỗi String trơn
+  weather     String?  @db.VarChar(50)
+  isLocked    Boolean  @default(false)
+  passwordPin String?  // Mật khẩu khóa riêng bài viết
+  isHidden    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  userId      Int
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
